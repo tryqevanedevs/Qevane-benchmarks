@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {benchmark,summarize} from '../src/benchmark.js';
+test('nearest rank percentiles exclude failures',()=>{const r=summarize([{ok:true,ms:2},{ok:true,ms:20},{ok:false,ms:100}],100);assert.equal(r.p50Ms,2);assert.equal(r.p95Ms,20);assert.equal(r.failures,1);assert.equal(r.requestsPerSecond,30)});
+test('bounded workload counts real outcomes',async()=>{const r=await benchmark('http://localhost',5,2,async()=>new Response('{"verification":{"integrityValid":true}}'));assert.equal(r.successes,5);assert.equal(r.failures,0);await assert.rejects(benchmark('https://example.com'),/loopback/);await assert.rejects(benchmark('http://localhost',1001),/workload/)});
